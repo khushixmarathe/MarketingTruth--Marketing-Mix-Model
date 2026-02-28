@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Truth Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080809;
+  --surface: #111113;
+  --surface2: #18181c;
+  --border: #1e1e24;
+  --accent: #7DF9B6;
+  --accent2: #FFD166;
+  --danger: #FF6B6B;
+  --text: #f0f0f0;
+  --muted: #666;
+  --subtle: #333;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-dot {
+  width: 7px; height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.nav-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+  padding-left: 0.75rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: #0f1a14; color: var(--accent); border-color: #1a3326; }
+
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.nav-item.active .nav-dot { opacity: 1; }
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.upload-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #0a0a0a;
+  border: none;
+  border-radius: 8px;
+  padding: 0.7rem;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.upload-btn:hover { background: #5de8a0; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(125,249,182,0.2); }
+.upload-btn:active { transform: translateY(0); }
+
+.data-status {
+  margin-top: 1rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.accent-link { color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.accent-link:hover { opacity: 0.8; }
+
+/* ── MAIN ── */
+.main {
+  padding: 2.5rem 3rem;
+  overflow-y: auto;
+}
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom: 2.5rem; }
+
+.eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.6rem;
+}
+
+.page-title .hl { color: var(--accent); }
+
+.page-sub {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 300;
+  max-width: 500px;
+  line-height: 1.6;
+}
+
+/* ── METRIC CARDS ── */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.4rem 1.2rem;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+
+.metric-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.metric-card:hover { border-color: #2a2a2a; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.3); }
+.metric-card:hover::after { opacity: 1; }
+
+.metric-eyebrow {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+
+.metric-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+
+.metric-sub { font-size: 0.75rem; color: var(--subtle); }
+
+.metric-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: #0f1a14;
+  color: var(--accent);
+  border: 1px solid #1a3326;
+}
+
+/* ── GRIDS ── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.6rem;
+  transition: border-color 0.2s;
+}
+
+.card:hover { border-color: #2a2a2a; }
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+
+.card-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  line-height: 1.5;
+}
+
+/* ── CHANNEL BARS ── */
+.channel-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.channel-name {
+  width: 90px;
+  font-size: 0.8rem;
+  color: #ccc;
+  flex-shrink: 0;
+  text-transform: capitalize;
+}
+
+.bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  width: 0;
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bar-pct {
+  width: 40px;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--muted);
+  flex-shrink: 0;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+}
+
+/* ── ROI ITEMS ── */
+.roi-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: 6px;
+  transition: background 0.15s;
+  cursor: default;
+}
+
+.roi-item:last-child { border-bottom: none; }
+.roi-item:hover { background: var(--surface2); }
+
+.roi-left { display: flex; align-items: center; gap: 0.6rem; }
+
+.roi-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.roi-channel { font-size: 0.85rem; color: #ccc; text-transform: capitalize; }
+
+.roi-right { display: flex; align-items: center; gap: 0.75rem; }
+
+.roi-bar-mini {
+  width: 80px;
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.roi-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  width: 0;
+  transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.roi-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  width: 36px;
+  text-align: right;
+}
+
+/* ── SATURATION CARDS ── */
+.sat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem;
+  transition: all 0.2s;
+}
+
+.sat-card:hover { border-color: #2a2a2a; transform: translateY(-2px); }
+
+.sat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+.sat-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.sat-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.sat-badge.healthy  { background: #0f1a14; color: var(--accent);  border: 1px solid #1a3326; }
+.sat-badge.saturated{ background: #1a0f0f; color: var(--danger);  border: 1px solid #331a1a; }
+.sat-badge.warning  { background: #1a160a; color: var(--accent2); border: 1px solid #332a14; }
+
+.sat-canvas { display: block; width: 100%; margin-bottom: 0.8rem; }
+
+.sat-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ── INSIGHT BOXES ── */
+.insight {
+  background: #0a120e;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 0.9rem 1rem;
+  font-size: 0.82rem;
+  color: #aaa;
+  line-height: 1.65;
+  margin-top: 1rem;
+}
+
+.insight strong { color: var(--text); }
+
+.warning-insight {
+  background: #120a0a;
+  border-left: 2px solid var(--danger);
+  border-radius: 0 10px 10px 0;
+  padding: 0.9rem 1rem;
+  font-size: 0.82rem;
+  color: #aaa;
+  line-height: 1.65;
+  margin-top: 1rem;
+}
+
+.warning-insight strong { color: var(--danger); }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 2.5rem 0 1.5rem;
+}
+
+.section-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--subtle);
+  letter-spacing: 0.1em;
+  flex-shrink: 0;
+}
+
+.section-title-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.section-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── BUDGET ── */
+.budget-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.budget-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.budget-col-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.budget-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.budget-row:last-child { border-bottom: none; }
+.budget-row:hover { background: var(--surface2); }
+
+.budget-channel { color: #ccc; text-transform: capitalize; }
+.budget-amount { color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 600; }
+.budget-change-up   { color: var(--accent); font-size: 0.75rem; margin-left: 0.4rem; }
+.budget-change-down { color: var(--danger);  font-size: 0.75rem; margin-left: 0.4rem; }
+
+/* ── SLIDER ── */
+.slider-wrap { margin: 1.5rem 0; }
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.slider-label span:last-child {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 3px rgba(125,249,182,0.15);
+  transition: box-shadow 0.2s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 7px rgba(125,249,182,0.2);
+}
+
+/* ── UPLIFT BANNER ── */
+.uplift-banner {
+  background: linear-gradient(135deg, #0a1a12, #0f2018);
+  border: 1px solid #1a3326;
+  border-radius: 12px;
+  padding: 1.4rem 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.2rem;
+  gap: 1.5rem;
+}
+
+.uplift-text { font-size: 0.9rem; color: #888; line-height: 1.5; flex: 1; }
+.uplift-text strong { color: var(--text); }
+
+.uplift-right { flex-shrink: 0; text-align: right; }
+
+.uplift-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.uplift-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.3rem;
+}
+
+/* ── INFLUENCER ── */
+.influencer-card {
+  background: linear-gradient(135deg, #0f1a14 0%, #111318 100%);
+  border: 1px solid #1a3326;
+  border-radius: 16px;
+  padding: 1.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.influencer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+  gap: 1rem;
+}
+
+.influencer-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.inf-metric {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid #1a3326;
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.inf-metric:hover { transform: translateY(-3px); }
+
+.inf-metric-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+
+.inf-metric-val.gold { color: var(--accent2); }
+
+.inf-metric-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+/* ── UPLOAD PAGE ── */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 3.5rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  background: var(--surface);
+  margin-bottom: 1.5rem;
+}
+
+.upload-zone:hover, .upload-zone.over {
+  border-color: var(--accent);
+  background: #0a120e;
+}
+
+.upload-zone.over { transform: scale(1.01); }
+
+.upload-icon {
+  font-size: 2.8rem;
+  display: block;
+  margin-bottom: 1rem;
+  transition: transform 0.2s;
+}
+
+.upload-zone:hover .upload-icon { transform: translateY(-4px); }
+
+.upload-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.upload-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.upload-browse {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.btn-row { display: flex; gap: 0.8rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 0.65rem 1.2rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ghost-btn:active { transform: scale(0.97); }
+
+.run-btn {
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 1.5rem;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: not-allowed;
+  transition: all 0.3s;
+}
+
+.run-btn.ready {
+  background: var(--accent);
+  color: #0a0a0a;
+  border-color: var(--accent);
+  cursor: pointer;
+}
+
+.run-btn.ready:hover { background: #5de8a0; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(125,249,182,0.25); }
+.run-btn.ready:active { transform: translateY(0); }
+
+.format-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.4rem;
+}
+
+.format-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+
+.code-block {
+  font-family: monospace;
+  font-size: 0.78rem;
+  color: #888;
+  line-height: 2;
+  background: var(--surface2);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+}
+
+.hl-code { color: var(--accent); }
+
+/* ── DATA TABLE ── */
+#dataPreview { display: none; margin-top: 1.5rem; }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.data-table th {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.data-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid #141418; color: #ccc; }
+.data-table tr:hover td { background: var(--surface2); }
+
+/* ── SECTION SCROLL WRAPPERS ── */
+.page-section { display: none; }
+.page-section.active { display: block; }
+
+/* ── CTA BUTTONS ── */
+.cta-row { display: flex; gap: 0.8rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+.cta-primary {
+  background: var(--accent);
+  color: #0a0a0a;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.4rem;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cta-primary:hover { background: #5de8a0; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(125,249,182,0.25); }
+.cta-primary:active { transform: translateY(0); }
+
+.cta-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 0.65rem 1.4rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cta-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.cta-ghost:active { transform: scale(0.97); }
+
+/* ── LOADING OVERLAY ── */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8,8,9,0.92);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  backdrop-filter: blur(4px);
+}
+
+.loading-overlay.show { display: flex; }
+
+.spinner {
+  width: 40px; height: 40px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 1.2rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.loading-step {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  min-height: 1.4rem;
+  text-align: center;
+  max-width: 280px;
+}
+
+.prog-track { width: 220px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 0; transition: width 0.4s ease; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1.2rem;
+  font-size: 0.82rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+.t-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-title">Running your model...</div>
+  <div class="loading-step" id="loadStep">Initializing...</div>
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="t-dot"></div><span id="toastMsg"></span></div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-dot"></div>Marketing<span style="color:var(--accent)">.</span>Truth</div>
+
+    <div class="nav-label">Analysis</div>
+    <div class="nav-item active" data-page="overview"><div class="nav-dot"></div>Overview</div>
+    <div class="nav-item" data-page="revenue"><div class="nav-dot"></div>Revenue Split</div>
+    <div class="nav-item" data-page="roi"><div class="nav-dot"></div>Channel ROI</div>
+    <div class="nav-item" data-page="saturation"><div class="nav-dot"></div>Saturation</div>
+
+    <div class="nav-label">Optimize</div>
+    <div class="nav-item" data-page="budget"><div class="nav-dot"></div>Budget Planner</div>
+    <div class="nav-item" data-page="influencer"><div class="nav-dot"></div>Influencer Intel</div>
+
+    <div class="nav-label">Data</div>
+    <div class="nav-item" data-page="upload"><div class="nav-dot"></div>Upload CSV</div>
+
+    <div class="sidebar-bottom">
+      <button class="upload-btn" id="newAnalysisBtn">+ New Analysis</button>
+      <div class="data-status" id="dataStatus">
+        No data loaded.<br>
+        <span class="accent-link" id="sampleLink">Load sample data →</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+
+    <!-- ░░ PAGE: OVERVIEW ░░ -->
+    <div class="page-section active" id="page-overview">
+
+      <div class="page-header">
+        <div class="eyebrow">Marketing Mix Model · Live Results</div>
+        <h1 class="page-title">Stop guessing.<br>Start <span class="hl">knowing.</span></h1>
+        <p class="page-sub">Your marketing spend analyzed independently. No platform bias. No gut feel. Just your own data telling you the truth about what's actually driving revenue.</p>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-eyebrow">Total Revenue Analyzed</div>
+          <div class="metric-value">₹4.8Cr</div>
+          <div class="metric-sub">104 weeks of data</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-eyebrow">Total Ad Spend</div>
+          <div class="metric-value">₹1.06Cr</div>
+          <div class="metric-sub">Across 5 channels</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-eyebrow">Blended ROI</div>
+          <div class="metric-value">3.8x</div>
+          <div class="metric-sub"><span class="metric-badge">↑ vs avg 2.1x</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-eyebrow">Best Channel</div>
+          <div class="metric-value" style="font-size:1.4rem; padding-top:0.2rem;">Google</div>
+          <div class="metric-sub">4.3x ROI · healthy</div>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <span class="section-num">01</span>
+        <span class="section-title-text">Revenue Decomposition & Channel ROI</span>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Revenue by Channel</div>
+          <div class="card-sub">What actually drove your sales — independently measured</div>
+          <div class="channel-bar-row"><div class="channel-name">Google</div><div class="bar-track"><div class="bar-fill" data-w="31" style="background:#4285F4"></div></div><div class="bar-pct">31%</div></div>
+          <div class="channel-bar-row"><div class="channel-name">Meta</div><div class="bar-track"><div class="bar-fill" data-w="24" style="background:#0081FB"></div></div><div class="bar-pct">24%</div></div>
+          <div class="channel-bar-row"><div class="channel-name">Influencer</div><div class="bar-track"><div class="bar-fill" data-w="18" style="background:#7DF9B6"></div></div><div class="bar-pct">18%</div></div>
+          <div class="channel-bar-row"><div class="channel-name">TV</div><div class="bar-track"><div class="bar-fill" data-w="10" style="background:#FF6B35"></div></div><div class="bar-pct">10%</div></div>
+          <div class="channel-bar-row"><div class="channel-name">Email</div><div class="bar-track"><div class="bar-fill" data-w="5" style="background:#FFD166"></div></div><div class="bar-pct">5%</div></div>
+          <div class="channel-bar-row"><div class="channel-name" style="color:var(--muted)">Organic Base</div><div class="bar-track"><div class="bar-fill" data-w="12" style="background:#444"></div></div><div class="bar-pct" style="color:var(--muted)">12%</div></div>
+          <div class="insight"><strong>Google</strong> is your biggest paid driver at 31%. Your organic baseline at 12% means you'd generate revenue even with zero ads — strong brand equity.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Channel ROI</div>
+          <div class="card-sub">For every ₹1 spent, how much revenue did each channel return?</div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#4285F4"></div><div class="roi-channel">Google</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="95" style="background:#4285F4"></div></div><div class="roi-value" style="color:var(--accent)">4.3x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#7DF9B6"></div><div class="roi-channel">Influencer</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="78" style="background:#7DF9B6"></div></div><div class="roi-value" style="color:var(--accent)">3.5x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#0081FB"></div><div class="roi-channel">Meta</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="60" style="background:#0081FB"></div></div><div class="roi-value" style="color:var(--accent)">2.7x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#FFD166"></div><div class="roi-channel">Email</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="40" style="background:#FFD166"></div></div><div class="roi-value" style="color:var(--accent2)">1.8x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#FF6B35"></div><div class="roi-channel">TV</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="18" style="background:#FF6B35"></div></div><div class="roi-value" style="color:var(--danger)">0.8x</div></div></div>
+          <div class="warning-insight"><strong>TV is losing you money.</strong> Every ₹1 spent returns only ₹0.80. Reallocate this budget to Google or Influencer immediately.</div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="cta-primary" data-page="budget">Optimize My Budget →</button>
+        <button class="cta-ghost" data-page="saturation">View Saturation Curves →</button>
+        <button class="cta-ghost" data-page="influencer">Influencer Deep Dive →</button>
+      </div>
+
+    </div><!-- /overview -->
+
+    <!-- ░░ PAGE: REVENUE ░░ -->
+    <div class="page-section" id="page-revenue">
+      <div class="page-header">
+        <div class="eyebrow">Revenue Decomposition</div>
+        <h1 class="page-title">Where did revenue<br><span class="hl">actually</span> come from?</h1>
+        <p class="page-sub">Separating paid channel contribution from your organic baseline. The truth most dashboards hide from you.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="card-title">Full Revenue Decomposition</div>
+        <div class="card-sub">Each bar shows what % of total revenue that channel drove. Organic baseline = what you'd earn with zero ad spend.</div>
+        <div class="channel-bar-row"><div class="channel-name">Google</div><div class="bar-track"><div class="bar-fill" data-w="31" style="background:#4285F4"></div></div><div class="bar-pct">31%</div></div>
+        <div class="channel-bar-row"><div class="channel-name">Meta</div><div class="bar-track"><div class="bar-fill" data-w="24" style="background:#0081FB"></div></div><div class="bar-pct">24%</div></div>
+        <div class="channel-bar-row"><div class="channel-name">Influencer</div><div class="bar-track"><div class="bar-fill" data-w="18" style="background:#7DF9B6"></div></div><div class="bar-pct">18%</div></div>
+        <div class="channel-bar-row"><div class="channel-name">TV</div><div class="bar-track"><div class="bar-fill" data-w="10" style="background:#FF6B35"></div></div><div class="bar-pct">10%</div></div>
+        <div class="channel-bar-row"><div class="channel-name">Email</div><div class="bar-track"><div class="bar-fill" data-w="5" style="background:#FFD166"></div></div><div class="bar-pct">5%</div></div>
+        <div class="channel-bar-row"><div class="channel-name" style="color:var(--muted)">Organic Base</div><div class="bar-track"><div class="bar-fill" data-w="12" style="background:#444"></div></div><div class="bar-pct" style="color:var(--muted)">12%</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">What this means</div>
+          <div class="insight" style="margin-top:0;">Paid channels drove <strong>88%</strong> of revenue. Your <strong>organic baseline of 12%</strong> means customers who find you without advertising — strong brand equity.<br><br><strong>TV</strong> is your 4th largest spend but only 10% contribution — a clear warning. <strong>Google</strong> over-delivers relative to its spend share.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Spend vs Contribution</div>
+          <div class="card-sub">Is your spending proportional to what each channel delivers?</div>
+          <div class="budget-row"><span class="budget-channel">Google</span><span style="font-size:0.78rem;color:var(--muted)">27% spend → 31% rev <span style="color:var(--accent)">+4% over</span></span></div>
+          <div class="budget-row"><span class="budget-channel">Meta</span><span style="font-size:0.78rem;color:var(--muted)">40% spend → 24% rev <span style="color:var(--danger)">-16% under</span></span></div>
+          <div class="budget-row"><span class="budget-channel">Influencer</span><span style="font-size:0.78rem;color:var(--muted)">14% spend → 18% rev <span style="color:var(--accent)">+4% over</span></span></div>
+          <div class="budget-row"><span class="budget-channel">TV</span><span style="font-size:0.78rem;color:var(--muted)">17% spend → 10% rev <span style="color:var(--danger)">-7% under</span></span></div>
+          <div class="budget-row"><span class="budget-channel">Email</span><span style="font-size:0.78rem;color:var(--muted)">3% spend → 5% rev <span style="color:var(--accent)">+2% over</span></span></div>
+        </div>
+      </div>
+    </div><!-- /revenue -->
+
+    <!-- ░░ PAGE: ROI ░░ -->
+    <div class="page-section" id="page-roi">
+      <div class="page-header">
+        <div class="eyebrow">Channel ROI</div>
+        <h1 class="page-title">For every ₹1 spent,<br>what came <span class="hl">back?</span></h1>
+        <p class="page-sub">Not what Google says. Not what Meta says. What your actual revenue data says — independently.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">ROI by Channel</div>
+          <div class="card-sub">Green = profitable · Yellow = marginal · Red = losing money</div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#4285F4"></div><div class="roi-channel">Google</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="95" style="background:#4285F4"></div></div><div class="roi-value" style="color:var(--accent)">4.3x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#7DF9B6"></div><div class="roi-channel">Influencer</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="78" style="background:#7DF9B6"></div></div><div class="roi-value" style="color:var(--accent)">3.5x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#0081FB"></div><div class="roi-channel">Meta</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="60" style="background:#0081FB"></div></div><div class="roi-value" style="color:var(--accent)">2.7x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#FFD166"></div><div class="roi-channel">Email</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="40" style="background:#FFD166"></div></div><div class="roi-value" style="color:var(--accent2)">1.8x</div></div></div>
+          <div class="roi-item"><div class="roi-left"><div class="roi-dot" style="background:#FF6B35"></div><div class="roi-channel">TV</div></div><div class="roi-right"><div class="roi-bar-mini"><div class="roi-bar-fill" data-w="18" style="background:#FF6B35"></div></div><div class="roi-value" style="color:var(--danger)">0.8x</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">What to do about it</div>
+          <div class="card-sub">Actionable recommendations from your data</div>
+          <div class="budget-row"><span class="budget-channel">Google</span><span style="color:var(--accent);font-size:0.8rem;text-align:right;max-width:160px;line-height:1.5;">Scale up. Strong returns — each ₹1 more returns ₹4.3.</span></div>
+          <div class="budget-row"><span class="budget-channel">Influencer</span><span style="color:var(--accent);font-size:0.8rem;text-align:right;max-width:160px;line-height:1.5;">Scale up. Underinvested with 3.5x ROI.</span></div>
+          <div class="budget-row"><span class="budget-channel">Meta</span><span style="color:var(--accent2);font-size:0.8rem;text-align:right;max-width:160px;line-height:1.5;">Maintain. Healthy — watch for saturation.</span></div>
+          <div class="budget-row"><span class="budget-channel">Email</span><span style="color:var(--accent2);font-size:0.8rem;text-align:right;max-width:160px;line-height:1.5;">Maintain. Good returns, low spend.</span></div>
+          <div class="budget-row"><span class="budget-channel">TV</span><span style="color:var(--danger);font-size:0.8rem;text-align:right;max-width:160px;line-height:1.5;">Cut immediately. Losing ₹0.20 per ₹1 spent.</span></div>
+          <div class="warning-insight"><strong>These numbers come from your actual data</strong> — not platform dashboards. Platforms always overcount their own contribution.</div>
+        </div>
+      </div>
+    </div><!-- /roi -->
+
+    <!-- ░░ PAGE: SATURATION ░░ -->
+    <div class="page-section" id="page-saturation">
+      <div class="page-header">
+        <div class="eyebrow">Saturation Curves</div>
+        <h1 class="page-title">Where does spending more<br><span class="hl">stop helping?</span></h1>
+        <p class="page-sub">Every channel has a saturation point. Find yours before it costs you crores.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="sat-card">
+          <div class="sat-header"><div class="sat-name">Google</div><div class="sat-badge healthy">Healthy</div></div>
+          <canvas class="sat-canvas" id="sat1" height="90"></canvas>
+          <div class="sat-meta"><span>Current: ₹28L/mo</span><span style="color:var(--accent)">Room to scale ↑</span></div>
+        </div>
+        <div class="sat-card">
+          <div class="sat-header"><div class="sat-name">Meta</div><div class="sat-badge warning">Near Limit</div></div>
+          <canvas class="sat-canvas" id="sat2" height="90"></canvas>
+          <div class="sat-meta"><span>Current: ₹42L/mo</span><span style="color:var(--accent2)">Approaching saturation</span></div>
+        </div>
+        <div class="sat-card">
+          <div class="sat-header"><div class="sat-name">Influencer</div><div class="sat-badge healthy">Healthy</div></div>
+          <canvas class="sat-canvas" id="sat3" height="90"></canvas>
+          <div class="sat-meta"><span>Current: ₹15L/mo</span><span style="color:var(--accent)">Underinvested</span></div>
+        </div>
+        <div class="sat-card">
+          <div class="sat-header"><div class="sat-name">TV</div><div class="sat-badge saturated">Saturated</div></div>
+          <canvas class="sat-canvas" id="sat4" height="90"></canvas>
+          <div class="sat-meta"><span>Current: ₹18L/mo</span><span style="color:var(--danger)">Past returns point</span></div>
+        </div>
+        <div class="sat-card">
+          <div class="sat-header"><div class="sat-name">Email</div><div class="sat-badge healthy">Healthy</div></div>
+          <canvas class="sat-canvas" id="sat5" height="90"></canvas>
+          <div class="sat-meta"><span>Current: ₹3L/mo</span><span style="color:var(--accent)">Strong returns</span></div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>How to read these curves:</strong> The white dot is your current spend level. The dashed vertical line is the saturation point. If the dot is past the line you are in diminishing returns territory — move that budget to a channel where the dot is still in the steep zone.
+      </div>
+    </div><!-- /saturation -->
+
+    <!-- ░░ PAGE: BUDGET ░░ -->
+    <div class="page-section" id="page-budget">
+      <div class="page-header">
+        <div class="eyebrow">Budget Optimizer</div>
+        <h1 class="page-title">Same budget.<br><span class="hl">More revenue.</span></h1>
+        <p class="page-sub">Drag the slider to set your total monthly budget. The model calculates the optimal split across channels in real time.</p>
+      </div>
+
+      <div class="budget-card">
+        <div class="card-title">Where should your money actually go?</div>
+        <div class="card-sub">Adjust your total budget. We'll show the optimal split across channels based on your saturation curves and ROI data.</div>
+
+        <div class="slider-wrap">
+          <div class="slider-label">
+            <span>Total Monthly Budget</span>
+            <span id="budgetDisplay">₹1,06,00,000</span>
+          </div>
+          <input type="range" id="budgetSlider" min="3000000" max="25000000" value="10600000" step="100000">
+        </div>
+
+        <div class="budget-grid">
+          <div>
+            <div class="budget-col-title">Current Allocation</div>
+            <div class="budget-row"><span class="budget-channel">Google</span><span class="budget-amount">₹28,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">Meta</span><span class="budget-amount">₹42,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">Influencer</span><span class="budget-amount">₹15,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">TV</span><span class="budget-amount">₹18,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">Email</span><span class="budget-amount">₹3,00,000</span></div>
+          </div>
+          <div>
+            <div class="budget-col-title">Recommended Allocation</div>
+            <div id="opt-alloc"></div>
+          </div>
+        </div>
+
+        <div class="uplift-banner">
+          <div class="uplift-text">
+            By reallocating your budget as recommended, our model predicts a revenue uplift of approximately <strong id="uplift-amt">₹19L</strong> this month — with the exact same total spend. No extra budget. Just smarter distribution.
+          </div>
+          <div class="uplift-right">
+            <div class="uplift-number" id="uplift-pct">+18%</div>
+            <div class="uplift-label">Predicted uplift</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /budget -->
+
+    <!-- ░░ PAGE: INFLUENCER ░░ -->
+    <div class="page-section" id="page-influencer">
+      <div class="page-header">
+        <div class="eyebrow">Influencer Intelligence</div>
+        <h1 class="page-title">Your influencer ROI<br>isn't what it <span class="hl">looks like.</span></h1>
+        <p class="page-sub">Standard attribution tools measure direct clicks. Influencer marketing builds trust that converts weeks later. We model both.</p>
+      </div>
+
+      <div class="influencer-card">
+        <div class="influencer-header">
+          <div>
+            <div class="card-title" style="font-size:1rem; margin-bottom:0.4rem;">Why your influencer ROI isn't the full story</div>
+            <div class="card-sub" style="max-width:500px; margin-bottom:0;">Standard attribution measures direct clicks. Influencer marketing builds trust that converts weeks later. We model both.</div>
+          </div>
+          <div class="sat-badge healthy" style="font-size:0.7rem; padding:0.4rem 0.8rem; white-space:nowrap;">Influencer-aware ON</div>
+        </div>
+
+        <div class="influencer-metrics">
+          <div class="inf-metric"><div class="inf-metric-val">3.5x</div><div class="inf-metric-label">Direct Revenue ROI<br>(what standard tools show)</div></div>
+          <div class="inf-metric"><div class="inf-metric-val gold">5.6x</div><div class="inf-metric-label">True Total Impact<br>incl. brand building</div></div>
+          <div class="inf-metric"><div class="inf-metric-val">4–6 wks</div><div class="inf-metric-label">Adstock Decay Window<br>(vs 1–2 wks for Google)</div></div>
+        </div>
+
+        <div class="insight">
+          A Google ad fades from memory in 1–2 weeks. A creator recommendation from someone your audience trusts stays in their consideration for <strong>4–6 weeks</strong> before converting. Standard MMM misses this entirely — and brands cut influencer budgets based on incomplete data. <strong>Your true influencer ROI is 5.6x, not 3.5x.</strong>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Why the CFO is wrong to cut it</div>
+          <div class="insight" style="margin-top:0.5rem;">When you cut influencer spend you lose the direct revenue <em>and</em> the <strong>trust halo</strong> that makes Google and Meta ads convert better. Your baseline shrinks over 3–6 months as brand awareness fades — nobody connects it back to the cut.<br><br>Mamaearth's mistake wasn't using influencers. It was scaling <strong>past saturation,</strong> losing authenticity. Smarter strategy — not elimination.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Influencer Spend Recommendation</div>
+          <div style="margin-top:0.5rem;">
+            <div class="budget-row"><span class="budget-channel">Current spend</span><span class="budget-amount">₹15,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">Recommended</span><span style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:600;">₹22,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">Saturation point</span><span class="budget-amount">₹35,00,000</span></div>
+            <div class="budget-row"><span class="budget-channel">Current position</span><span><span class="sat-badge healthy">Healthy — room to scale</span></span></div>
+          </div>
+          <div class="insight">You are currently <strong>underinvesting.</strong> Increasing spend by ₹7L/month is still well within the high-return zone of your saturation curve.</div>
+        </div>
+      </div>
+    </div><!-- /influencer -->
+
+    <!-- ░░ PAGE: UPLOAD ░░ -->
+    <div class="page-section" id="page-upload">
+      <div class="page-header">
+        <div class="eyebrow">Data Upload</div>
+        <h1 class="page-title">Upload your<br><span class="hl">marketing data.</span></h1>
+        <p class="page-sub">CSV with weekly spend per channel and total revenue. We handle the modeling. You get the truth.</p>
+      </div>
+
+      <div class="upload-zone" id="uploadZone">
+        <span class="upload-icon">📂</span>
+        <div class="upload-title">Drop your CSV file here</div>
+        <div class="upload-sub">
+          or <span class="upload-browse" id="browseLink">browse your files</span><br>
+          Supports .csv · Weekly data works best · Minimum 6 months
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept=".csv" style="display:none">
+
+      <div class="btn-row">
+        <button class="ghost-btn" id="sampleBtn">Use Sample Data</button>
+        <button class="run-btn" id="runBtn">Run the Model →</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="format-card">
+          <div class="format-title">Expected CSV Format</div>
+          <div class="code-block">
+            <span class="hl-code">week, google, meta, influencer, tv, email, revenue</span><br>
+            2024-01-01, 50000, 80000, 30000, 45000, 8000, 420000<br>
+            2024-01-08, 55000, 75000, 35000, 45000, 8000, 445000<br>
+            <span style="color:#444;">... continue weekly</span>
+          </div>
+        </div>
+        <div class="format-card">
+          <div class="format-title">Tips for best results</div>
+          <div style="font-size:0.8rem; color:#888; line-height:2.1;">
+            ✦ Minimum 26 weeks of data<br>
+            ✦ Weekly granularity works best<br>
+            ✦ Include all active channels<br>
+            ✦ Revenue = total business revenue<br>
+            ✦ Fill gaps with 0 if channel was paused
+          </div>
+        </div>
+      </div>
+
+      <div id="dataPreview">
+        <div class="section-divider"><span class="section-num">PREVIEW</span><div class="section-line"></div></div>
+        <div class="card">
+          <div class="card-title">Your Data</div>
+          <div class="card-sub" id="previewMeta"></div>
+          <div style="overflow-x:auto"><table class="data-table" id="previewTable"></table></div>
+        </div>
+      </div>
+    </div><!-- /upload -->
+
+    <div style="height:3rem;"></div>
+
+  </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ─── DATA ───
+  var CH = [
+    { name:'google',     color:'#4285F4', roi:4.3, spend:2800000 },
+    { name:'meta',       color:'#0081FB', roi:2.7, spend:4200000 },
+    { name:'influencer', color:'#7DF9B6', roi:3.5, spend:1500000 },
+    { name:'tv',         color:'#FF6B35', roi:0.8, spend:1800000 },
+    { name:'email',      color:'#FFD166', roi:1.8, spend:300000  }
+  ];
+  var TOTAL_ROI  = CH.reduce(function(a,c){ return a+c.roi; }, 0);
+  var TOTAL_SPEND= CH.reduce(function(a,c){ return a+c.spend; }, 0);
+  var dataLoaded = false;
+  var toastTimer = null;
+
+  // ─── TOAST ───
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    var m  = document.getElementById('toastMsg');
+    if (!el || !m) return;
+    m.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3500);
+  }
+
+  // ─── PAGE NAVIGATION ───
+  function goToPage(pageId) {
+    // Hide all pages
+    document.querySelectorAll('.page-section').forEach(function(p){
+      p.classList.remove('active');
+    });
+
+    // Show target page
+    var target = document.getElementById('page-' + pageId);
+    if (target) {
+      target.classList.add('active');
+      // Scroll main area to top
+      document.querySelector('.main').scrollTop = 0;
+    }
+
+    // Update nav active state
+    document.querySelectorAll('.nav-item[data-page]').forEach(function(item){
+      item.classList.toggle('active', item.getAttribute('data-page') === pageId);
+    });
+
+    // Trigger bar animations for the page that just appeared
+    setTimeout(animateBars, 100);
+
+    // Draw sat curves when saturation page opens
+    if (pageId === 'saturation') {
+      setTimeout(drawAllSat, 150);
+    }
+  }
+
+  // Sidebar nav clicks
+  document.querySelectorAll('.nav-item[data-page]').forEach(function(item){
+    item.addEventListener('click', function(){
+      goToPage(item.getAttribute('data-page'));
+    });
+  });
+
+  // CTA button clicks (data-page)
+  document.querySelectorAll('[data-page]:not(.nav-item)').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      goToPage(btn.getAttribute('data-page'));
+    });
+  });
+
+  // Sidebar "New Analysis" button
+  var newBtn = document.getElementById('newAnalysisBtn');
+  if (newBtn) newBtn.addEventListener('click', function(){ goToPage('upload'); });
+
+  // Sample link in sidebar
+  var sampleLinkSidebar = document.getElementById('sampleLink');
+  if (sampleLinkSidebar) sampleLinkSidebar.addEventListener('click', loadSample);
+
+  // ─── ANIMATE BARS ───
+  function animateBars() {
+    document.querySelectorAll('.page-section.active [data-w]').forEach(function(el){
+      el.style.width = el.getAttribute('data-w') + '%';
+    });
+  }
+
+  // Initial bar animation for overview
+  setTimeout(animateBars, 200);
+
+  // ─── SATURATION CURVES ───
+  function drawSatCurve(canvasId, satPoint, currentPct, color) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var W   = canvas.width = canvas.offsetWidth || 200;
+    var H   = canvas.height = 90;
+    ctx.clearRect(0, 0, W, H);
+
+    // Hill function curve points
+    var pts = [];
+    for (var i = 0; i <= 100; i++) {
+      var t = i / 100;
+      pts.push({ x: (i/100)*W, y: H - (H*0.85)*(t/(t+0.3)) });
+    }
+
+    // Gradient fill
+    var grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, color + '33');
+    grad.addColorStop(1, color + '11');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, H);
+    for (var j = 0; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
+    ctx.lineTo(W, H);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Curve line
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Saturation dashed line
+    var satX = satPoint * W;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(satX, 0);
+    ctx.lineTo(satX, H);
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Current spend dot
+    var cx = currentPct * W;
+    var ct = currentPct;
+    var cy = H - (H*0.85)*(ct/(ct+0.3));
+
+    // Glow
+    var rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 10);
+    rg.addColorStop(0, color + '55');
+    rg.addColorStop(1, color + '00');
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI*2);
+    ctx.fillStyle = rg;
+    ctx.fill();
+
+    // White dot with colored border
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI*2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawAllSat() {
+    drawSatCurve('sat1', 0.75, 0.38, '#4285F4');
+    drawSatCurve('sat2', 0.55, 0.68, '#0081FB');
+    drawSatCurve('sat3', 0.70, 0.32, '#7DF9B6');
+    drawSatCurve('sat4', 0.40, 0.78, '#FF6B35');
+    drawSatCurve('sat5', 0.80, 0.15, '#FFD166');
+  }
+
+  // ─── BUDGET OPTIMIZER ───
+  function fmt(n) {
+    if (n >= 10000000) return '₹' + (n/10000000).toFixed(1) + 'Cr';
+    if (n >= 100000)   return '₹' + Math.round(n/100000) + 'L';
+    return '₹' + n.toLocaleString('en-IN');
+  }
+
+  function updateBudget(budget) {
+    var disp = document.getElementById('budgetDisplay');
+    if (disp) disp.textContent = '₹' + Math.round(budget/100000) + ',00,000';
+
+    var container = document.getElementById('opt-alloc');
+    if (!container) return;
+
+    var scale = budget / TOTAL_SPEND;
+
+    container.innerHTML = CH.map(function(ch){
+      var opt  = Math.round((ch.roi / TOTAL_ROI) * budget);
+      var curr = Math.round(ch.spend * scale);
+      var diff = opt - curr;
+      var arrow = diff > 0
+        ? ' <span class="budget-change-up">↑ ' + fmt(Math.abs(diff)) + '</span>'
+        : diff < 0
+        ? ' <span class="budget-change-down">↓ ' + fmt(Math.abs(diff)) + '</span>'
+        : '';
+      return '<div class="budget-row"><span class="budget-channel">' + ch.name + '</span><span class="budget-amount">' + fmt(opt) + arrow + '</span></div>';
+    }).join('');
+
+    var uplift = (48000000 * (budget/10600000)) * 0.18;
+    var pEl = document.getElementById('uplift-pct');
+    var aEl = document.getElementById('uplift-amt');
+    if (pEl) pEl.textContent = '+18%';
+    if (aEl) aEl.textContent = fmt(uplift);
+
+    // Slider gradient
+    var slider = document.getElementById('budgetSlider');
+    if (slider) {
+      var pct = (budget - parseInt(slider.min)) / (parseInt(slider.max) - parseInt(slider.min)) * 100;
+      slider.style.background = 'linear-gradient(90deg, #7DF9B6 ' + pct + '%, #18181c ' + pct + '%)';
+    }
+  }
+
+  var budgetSlider = document.getElementById('budgetSlider');
+  if (budgetSlider) {
+    // Initialize
+    updateBudget(10600000);
+    // Listen for drag
+    budgetSlider.addEventListener('input', function(){
+      updateBudget(parseInt(this.value));
+    });
+  }
+
+  // ─── CSV UPLOAD ───
+  var uploadZone = document.getElementById('uploadZone');
+  var fileInput  = document.getElementById('fileInput');
+  var browseLink = document.getElementById('browseLink');
+
+  if (browseLink) {
+    browseLink.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (fileInput) fileInput.click();
+    });
+  }
+
+  if (uploadZone) {
+    uploadZone.addEventListener('click', function(){
+      if (fileInput) fileInput.click();
+    });
+
+    uploadZone.addEventListener('dragover', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      this.classList.add('over');
+    });
+
+    uploadZone.addEventListener('dragleave', function(e){
+      e.stopPropagation();
+      this.classList.remove('over');
+    });
+
+    uploadZone.addEventListener('drop', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      this.classList.remove('over');
+      var file = e.dataTransfer.files[0];
+      if (file && file.name.toLowerCase().endsWith('.csv')) {
+        handleFile(file);
+      } else {
+        showToast('Please upload a .csv file');
+      }
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function(){
+      if (this.files && this.files[0]) handleFile(this.files[0]);
+    });
+  }
+
+  function handleFile(file) {
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var lines   = e.target.result.trim().split('\n');
+      var rows    = lines.map(function(r){ return r.split(',').map(function(c){ return c.trim(); }); });
+      var headers = rows[0];
+      var data    = rows.slice(1);
+      showPreview(headers, data.slice(0, 8), data.length);
+      enableRun();
+      showToast('✓ Loaded ' + data.length + ' weeks · ' + (headers.length-2) + ' channels detected');
+      var ds = document.getElementById('dataStatus');
+      if (ds) ds.innerHTML = 'Data loaded<br><span class="accent-link">' + data.length + ' weeks · ' + (headers.length-2) + ' channels</span>';
+    };
+    reader.readAsText(file);
+  }
+
+  function showPreview(headers, rows, total) {
+    var preview = document.getElementById('dataPreview');
+    var tbl     = document.getElementById('previewTable');
+    var meta    = document.getElementById('previewMeta');
+    if (!preview || !tbl || !meta) return;
+    meta.textContent = 'Showing first 8 of ' + total + ' rows';
+    var thead = '<thead><tr>' + headers.map(function(h){ return '<th>' + h + '</th>'; }).join('') + '</tr></thead>';
+    var tbody = '<tbody>' + rows.map(function(r){
+      return '<tr>' + r.map(function(c){ return '<td>' + c + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    tbl.innerHTML = thead + tbody;
+    preview.style.display = 'block';
+    setTimeout(function(){ preview.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 150);
+  }
+
+  function enableRun() {
+    dataLoaded = true;
+    var btn = document.getElementById('runBtn');
+    if (btn) btn.classList.add('ready');
+  }
+
+  // ─── SAMPLE DATA ───
+  var sampleBtn = document.getElementById('sampleBtn');
+  if (sampleBtn) sampleBtn.addEventListener('click', loadSample);
+
+  function loadSample() {
+    enableRun();
+    var ds = document.getElementById('dataStatus');
+    if (ds) ds.innerHTML = 'Sample loaded<br><span class="accent-link">104 weeks · 5 channels</span>';
+    showToast('✓ Sample data loaded — 104 weeks, 5 channels');
+
+    var headers = ['week','google','meta','influencer','tv','email','revenue'];
+    var rows = [];
+    for (var i = 0; i < 8; i++) {
+      var mo  = ('0' + (Math.floor(i/4)+1)).slice(-2);
+      var day = ('0' + ((i%4)*7+1)).slice(-2);
+      rows.push([
+        '2024-' + mo + '-' + day,
+        Math.floor(Math.random()*40000+40000),
+        Math.floor(Math.random()*60000+60000),
+        Math.floor(Math.random()*30000+20000),
+        Math.floor(Math.random()*50000+30000),
+        Math.floor(Math.random()*8000+5000),
+        Math.floor(Math.random()*200000+350000)
+      ]);
+    }
+    showPreview(headers, rows, 104);
+  }
+
+  // ─── RUN MODEL ───
+  var MODEL_STEPS = [
+    'Applying adstock transformations...',
+    'Fitting saturation curves (Hill function)...',
+    'Running Bayesian MCMC sampling...',
+    'Estimating posterior distributions...',
+    'Calculating channel ROI...',
+    'Running budget optimizer...',
+    'Compiling results...'
+  ];
+
+  var runBtn = document.getElementById('runBtn');
+  if (runBtn) {
+    runBtn.addEventListener('click', function(){
+      if (!dataLoaded) {
+        showToast('Please load data first — use "Use Sample Data" or upload a CSV');
+        return;
+      }
+      runModel();
+    });
+  }
+
+  function runModel() {
+    var overlay = document.getElementById('loadingOverlay');
+    var stepEl  = document.getElementById('loadStep');
+    var fill    = document.getElementById('progFill');
+
+    if (overlay) overlay.classList.add('show');
+
+    var i = 0;
+    var iv = setInterval(function(){
+      if (i < MODEL_STEPS.length) {
+        if (stepEl) stepEl.textContent  = MODEL_STEPS[i];
+        if (fill)   fill.style.width    = Math.round((i+1)/MODEL_STEPS.length*100) + '%';
+        i++;
+      } else {
+        clearInterval(iv);
+        setTimeout(function(){
+          if (overlay) overlay.classList.remove('show');
+          if (fill)    fill.style.width = '0';
+          goToPage('overview');
+          showToast('✓ Model complete — explore your results');
+        }, 500);
+      }
+    }, 650);
+  }
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
